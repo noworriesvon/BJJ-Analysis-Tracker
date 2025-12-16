@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>My Outlier DB (Mobile Ready)</title>
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --text-color: #e0e0e0;
+            --accent-color: #d32f2f; /* YouTube Red */
+            --secondary-bg: #2d2d2d;
+            --highlight: #3a3a3a;
+            --collab-color: #2196F3;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* --- LAYOUT (DESKTOP DEFAULT) --- */
+        #video-container {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: black;
+            padding: 20px;
+            position: relative;
+        }
+
+        #controls-container {
+            flex: 1;
+            background-color: var(--secondary-bg);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #444;
+            overflow-y: auto;
+            min-width: 350px;
+        }
+
+        /* YouTube Wrapper */
+        #player-wrapper {
+            width: 100%;
+            height: 80%;
+            max-height: 80vh;
+            background: #000;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        /* --- UI ELEMENTS --- */
+        h3 { 
+            margin-top: 0; 
+            color: white; 
+            border-bottom: 2px solid var(--accent-color); 
+            padding-bottom: 5px; 
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        
+        button {
+            background-color: var(--highlight);
+            color: white;
+            border: 1px solid #555;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+
+        button:hover { background-color: #555; }
+        
+        button.primary { 
+            background-color: var(--accent-color); 
+            border: none; 
+            font-weight: bold; 
+        }
+        button.primary:hover { background-color: #ff443a; }
+
+        /* Input Fields */
+        input[type="text"], select {
+            padding: 10px;
+            background: #111;
+            border: 1px solid #555;
+            color: white;
+            border-radius: 4px;
+            width: 100%;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        /* Top Loader Bar */
+        .load-bar { display: flex; gap: 5px; margin-bottom: 20px; border-bottom: 1px solid #444; padding-bottom: 10px;}
+        
+        /* Tag List Area */
+        #tag-list { list-style: none; padding: 0; margin-bottom: 20px; }
+        .tag-item {
+            background-color: #383838;
+            padding: 12px; /* Larger tap target for mobile */
+            margin-bottom: 5px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid var(--accent-color);
+            font-size: 14px;
+        }
+        .tag-time { 
+            font-family: monospace; 
+            color: var(--accent-color); 
+            margin-right: 15px; 
+            font-weight: bold; 
+            cursor: pointer;
+            min-width: 45px;
+            font-size: 15px;
+        }
+
+        /* Search Results Area */
+        #search-results {
+            margin-top: 10px;
+            border-top: 1px solid #555;
+            padding-top: 10px;
+        }
+        .result-item {
+            background-color: #222;
+            border: 1px solid #444;
+            padding: 12px;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+        .result-title { font-size: 11px; color: #888; display: block; margin-bottom: 2px;}
+
+        /* Collaboration Area */
+        .collab-section {
+            margin-top: 30px; 
+            border-top: 1px solid #555; 
+            padding-top: 20px; 
+            padding-bottom: 50px;
+        }
+        .collab-header { color: var(--collab-color); border-color: var(--collab-color); }
+        .file-upload { 
+            display: block; 
+            text-align: center; 
+            border: 1px dashed var(--collab-color); 
+            padding: 10px;
+            color: var(--collab-color);
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        input[type="file"] { display: none; }
+
+        .hotkey-legend {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+            text-align: center;
+        }
+
+        /* --- MOBILE RESPONSIVENESS --- */
+        @media (max-width: 900px) {
+            body { 
+                flex-direction: column; 
+                overflow-y: auto; 
+                height: auto; 
+            }
+            
+            #video-container { 
+                width: 100%; 
+                height: 40vh; /* Video takes top 40% */
+                padding: 0;
+                flex: none;
+                position: sticky; /* Video sticks to top while scrolling */
+                top: 0;
+                z-index: 100;
+                border-bottom: 1px solid #444;
+            }
+            
+            #player-wrapper { 
+                height: 100%; 
+                max-height: none; 
+                box-shadow: none;
+            }
+            
+            #controls-container { 
+                width: 100%; 
+                height: auto; 
+                overflow-y: visible; 
+                border-left: none;
+                padding: 15px;
+                box-sizing: border-box;
+            }
+            
+            .hotkey-legend { display: none; } /* Hide hotkeys on mobile */
+            
+            button { padding: 12px; } /* Larger touch targets */
+            input[type="text"], select { padding: 12px; font-size: 16px; } /* Prevent iOS zoom */
+        }
+    </style>
+</head>
+<body>
+
+    <div id="video-container">
+        <div id="player-wrapper">
+            <div id="player"></div>
+        </div>
+        
+        <div style="width:100%; display: flex; justify-content: space-around; background: #111; padding: 8px 0;">
+            <button onclick="changeSpeed(0.5)">0.5x</button>
+            <button onclick="changeSpeed(1.0)">1.0x</button>
+            <button onclick="toggleLoop()" id="loopBtn">Loop (Off)</button>
+        </div>
+        <div class="hotkey-legend">
+            Hotkeys (Desktop Only): [1] Takedown [2] Pass [3] Sweep [4] Sub [5] Escape [Space] Play/Pause
+        </div>
+    </div>
+
+    <div id="controls-container">
+        
+        <div class="load-bar">
+            <input type="text" id="ytUrl" placeholder="Paste YouTube URL..." onkeypress="handleUrlEnter(event)">
+            <button onclick="loadVideoFromInput()">Load</button>
+        </div>
+
+        <h3>1. Tag Video</h3>
+        <select id="tagCategory">
+            <option value="Takedown">Takedown</option>
+            <option value="Pass">Guard Pass</option>
+            <option value="Sweep">Sweep</option>
+            <option value="Submission">Submission</option>
+            <option value="Escape">Escape</option>
+            <option value="Scramble">Scramble</option>
+            <option value="Error">Error / Mistake</option>
+        </select>
+        <input type="text" id="tagNote" placeholder="Note (e.g. 'Russian Tie')" onkeypress="handleEnter(event)">
+        <button class="primary" style="width: 100%; margin-top: 5px;" onclick="addTag()">Add Timestamp</button>
+
+        <h4 style="margin-bottom: 5px; margin-top: 20px;">Tags for this Match</h4>
+        <ul id="tag-list"></ul>
+
+        <h3 style="margin-top: 30px;">2. Search Database</h3>
+        <input type="text" id="dbSearchInput" placeholder="Search all videos..." onkeyup="searchDatabase()">
+        <div id="search-results"></div>
+
+        <div class="collab-section">
+            <h3 class="collab-header">3. Backup / Share</h3>
+            <div style="font-size: 12px; color: #aaa; margin-bottom: 10px;">
+                Export to move data between Desktop & Mobile.
+            </div>
+            <button onclick="exportDatabase()" style="width: 100%; margin-bottom: 10px;">Download Database (.json)</button>
+            
+            <label class="file-upload">
+                Import Database File
+                <input type="file" id="importFile" accept=".json" onchange="importDatabase(this)">
+            </label>
+        </div>
+    </div>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        // --- VARIABLES ---
+        var player;
+        var currentVideoId = "";
+        var tags = [];
+        var isLooping = false;
+        var loopStart = 0; var loopEnd = 0; var loopInterval;
+        const DB_PREFIX = "yt_db_";
+
+        // --- YOUTUBE SETUP ---
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%', width: '100%', videoId: '', 
+                playerVars: { 'playsinline': 1, 'rel': 0 }, // playsinline essential for iOS
+                events: { 'onReady': onPlayerReady }
+            });
+        }
+        function onPlayerReady(event) {}
+
+        // --- LOAD VIDEO ---
+        function loadVideoFromInput() {
+            const url = document.getElementById('ytUrl').value;
+            const videoId = extractVideoID(url);
+            if (videoId) loadVideoById(videoId);
+            else alert("Invalid YouTube URL");
+        }
+        function loadVideoById(videoId) {
+            currentVideoId = videoId;
+            player.loadVideoById(videoId);
+            const savedData = localStorage.getItem(DB_PREFIX + currentVideoId);
+            tags = savedData ? JSON.parse(savedData) : [];
+            renderTags();
+            document.getElementById('ytUrl').value = ""; 
+        }
+        function extractVideoID(url) {
+            var regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            var match = url.match(regExp);
+            return (match && match[2].length == 11) ? match[2] : null;
+        }
+        function handleUrlEnter(e) { if (e.key === 'Enter') loadVideoFromInput(); }
+
+        // --- TAGGING ---
+        function addTag() {
+            if (!currentVideoId) { alert("Load a video first."); return; }
+            const currentTime = player.getCurrentTime();
+            const category = document.getElementById('tagCategory').value;
+            const note = document.getElementById('tagNote').value;
+            const newTag = {
+                id: Date.now(), timestamp: currentTime,
+                category: category, note: note || category, videoId: currentVideoId
+            };
+            tags.push(newTag);
+            tags.sort((a, b) => a.timestamp - b.timestamp);
+            saveToStorage(); renderTags();
+            document.getElementById('tagNote').value = ''; 
+            searchDatabase();
+        }
+        function saveToStorage() { localStorage.setItem(DB_PREFIX + currentVideoId, JSON.stringify(tags)); }
+        function renderTags() {
+            const list = document.getElementById('tag-list'); list.innerHTML = '';
+            tags.forEach(tag => {
+                const li = document.createElement('li'); li.className = 'tag-item';
+                li.innerHTML = `
+                    <span class="tag-time" onclick="jumpTo(${tag.timestamp})">${formatTime(tag.timestamp)}</span>
+                    <span style="flex-grow:1">${tag.note}</span>
+                    <button onclick="deleteTag(${tag.id})" style="padding:8px; font-size:12px;">X</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        // --- HOTKEYS (Desktop Only) ---
+        document.addEventListener('keydown', function(event) {
+            if(document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA") return;
+            switch(event.key) {
+                case "1": quickTag("Takedown"); break;
+                case "2": quickTag("Pass"); break;
+                case "3": quickTag("Sweep"); break;
+                case "4": quickTag("Submission"); break;
+                case "5": quickTag("Escape"); break;
+                case " ": 
+                    event.preventDefault();
+                    if(player && player.getPlayerState() == 1) player.pauseVideo();
+                    else if(player) player.playVideo();
+                    break;
+            }
+        });
+        function quickTag(category) {
+            if (!currentVideoId) return;
+            const newTag = { id: Date.now(), timestamp: player.getCurrentTime(), category: category, note: category, videoId: currentVideoId };
+            tags.push(newTag); tags.sort((a, b) => a.timestamp - b.timestamp);
+            saveToStorage(); renderTags();
+        }
+
+        // --- SEARCH ---
+        function searchDatabase() {
+            const query = document.getElementById('dbSearchInput').value.toLowerCase();
+            const resultsDiv = document.getElementById('search-results'); resultsDiv.innerHTML = '';
+            if (query.length < 2) return;
+            let found = 0;
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith(DB_PREFIX)) {
+                    const fileData = JSON.parse(localStorage.getItem(key));
+                    const matches = fileData.filter(t => t.note.toLowerCase().includes(query) || t.category.toLowerCase().includes(query));
+                    matches.forEach(match => {
+                        found++;
+                        const div = document.createElement('div'); div.className = 'result-item';
+                        div.innerHTML = `<span class="result-title">Video ID: ${match.videoId}</span><strong>${formatTime(match.timestamp)}</strong> - ${match.note}`;
+                        div.onclick = () => {
+                            if (currentVideoId !== match.videoId) loadVideoById(match.videoId);
+                            setTimeout(() => jumpTo(match.timestamp), 500);
+                        };
+                        resultsDiv.appendChild(div);
+                    });
+                }
+            }
+            if(found === 0) resultsDiv.innerHTML = "<div style='color:#666; padding:10px'>No matches found</div>";
+        }
+
+        // --- EXPORT / IMPORT ---
+        function exportDatabase() {
+            let exportData = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith(DB_PREFIX)) exportData[key] = JSON.parse(localStorage.getItem(key));
+            }
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportData, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            const date = new Date().toISOString().slice(0, 10);
+            downloadAnchorNode.setAttribute("download", `bjj_db_backup_${date}.json`);
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click(); downloadAnchorNode.remove();
+        }
+        function importDatabase(input) {
+            const file = input.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    let count = 0;
+                    for (const [key, value] of Object.entries(importedData)) {
+                        if (key.startsWith(DB_PREFIX)) { localStorage.setItem(key, JSON.stringify(value)); count++; }
+                    }
+                    alert(`Imported analysis for ${count} videos!`);
+                    if(currentVideoId) { const savedData = localStorage.getItem(DB_PREFIX + currentVideoId); if(savedData) { tags = JSON.parse(savedData); renderTags(); } }
+                    searchDatabase();
+                } catch (error) { alert("Error: Invalid JSON file."); }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- UTILS ---
+        function jumpTo(time) { player.seekTo(Math.max(0, time - 2), true); player.playVideo(); }
+        function formatTime(seconds) { const m = Math.floor(seconds / 60); const s = Math.floor(seconds % 60).toString().padStart(2, '0'); return `${m}:${s}`; }
+        function deleteTag(id) { tags = tags.filter(t => t.id !== id); saveToStorage(); renderTags(); searchDatabase(); }
+        function changeSpeed(rate) { player.setPlaybackRate(rate); }
+        function handleEnter(e) { if (e.key === 'Enter') addTag(); }
+        function toggleLoop() {
+            isLooping = !isLooping;
+            const btn = document.getElementById('loopBtn');
+            if (isLooping) {
+                const curr = player.getCurrentTime(); loopStart = Math.max(0, curr - 3); loopEnd = curr + 3;
+                btn.innerText = "Looping (On)"; btn.style.backgroundColor = "#d32f2f";
+                loopInterval = setInterval(() => { const t = player.getCurrentTime(); if (t >= loopEnd || t < loopStart) player.seekTo(loopStart, true); }, 200);
+            } else {
+                btn.innerText = "Loop (Off)"; btn.style.backgroundColor = ""; clearInterval(loopInterval);
+            }
+        }
+    </script>
+</body>
+</html>
